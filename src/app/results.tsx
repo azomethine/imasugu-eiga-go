@@ -1,0 +1,217 @@
+import { useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { ChoiceRow } from '../components/ChoiceRow';
+import { ResultsMap } from '../components/ResultsMap';
+import { ShowingRow } from '../components/ShowingRow';
+import { directionsUrl } from '../lib/format';
+import { formatDistance } from '../lib/geo';
+import { showtimeProvider } from '../lib/provider';
+import { colors } from '../lib/theme';
+import type { ShowingResult, Theater } from '../lib/types';
+
+type View_ = 'list' | 'map';
+type Sort = 'distance' | 'time';
+
+const VIEW_OPTIONS: { value: View_; label: string }[] = [
+  { value: 'list', label: '📋 リスト' },
+  { value: 'map', label: '🗺 地図' },
+];
+const SORT_OPTIONS: { value: Sort; label: string }[] = [
+  { value: 'distance', label: '近い順' },
+  { value: 'time', label: '早い順' },
+];
+
+const byTime = (a: ShowingResult, b: ShowingResult) => a.startsAt.getTime() - b.startsAt.getTime();
+
+/** 1 分ごとに更新される現在時刻（「あと◯分」表示用） */
+function useNow() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
+
+export default function ResultsScreen() {
+  const params = useLocalSearchParams<{ lat: string; lng: string; radius: string; within: string }>();
+  const origin = useMemo(
+    () => ({ latitude: Number(params.lat), longitude: Number(params.lng) }),
+    [params.lat, params.lng],
+  );
+  const radiusKm = Number(params.radius);
+  const withinMinutes = Number(params.within);
+
+  const now = useNow();
+  const [results, setResults] = useState<ShowingResult[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<View_>('list');
+  const [sort, setSort] = useState<Sort>('time');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setError(null);
+    setResults(null);
+    try {
+      setResults(await showtimeProvider.search({ origin, radiusKm, withinMinutes }));
+    } catch (e) {
+      setError(`上映情報を取得できませんでした\n（${(e as Error).message}）`);
+    }
+  }, [origin, radiusKm, withinMinutes]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  // 開始時刻を過ぎた上映は自動で消す
+  const visible = useMemo(
+    () => (results ?? []).filter((r) => r.startsAt.getTime() >= now.getTime()),
+    [results, now],
+  );
+
+  const sorted = useMemo(
+    () =>
+      [...visible].sort((a, b) =>
+        sort === 'distance' ? a.distanceKm - b.distanceKm || byTime(a, b) : byTime(a, b) || a.distanceKm - b.distanceKm,
+      ),
+    [visible, sort],
+  );
+
+  const theaters = useMemo(() => {
+    const m = new Map<string, Theater>();
+    visible.forEach((r) => m.set(r.theater.id, r.theater));
+    return [...m.values()];
+  }, [visible]);
+
+  const selected = selectedId ? visible.filter((r) => r.theater.id === selectedId).sort(byTime) : [];
+
+  if (error) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.empty}>{error}</Text>
+        <Pressable onPress={load} style={styles.retry}>
+          <Text style={styles.retryText}>もう一度</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (!results) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color={colors.accent} />
+        <Text style={styles.loadingText}>
+          半径{radiusKm}km・{withinMinutes}分以内の上映を検索中…
+        </Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.toolbar}>
+        <ChoiceRow options={VIEW_OPTIONS} value={view} onChange={setView} />
+        {view === 'list' && <ChoiceRow options={SORT_OPTIONS} value={sort} onChange={setSort} />}
+      </View>
+      <Text style={styles.summary}>
+        {theaters.length}館・{visible.length}件（半径{radiusKm}km／{withinMinutes}分以内）
+      </Text>
+
+      {view === 'list' ? (
+        <FlatList
+          data={sorted}
+          keyExtractor={(r) => r.id}
+          renderItem={({ item }) => (
+            <ShowingRow
+              item={item}
+              now={now}
+              onPress={() => {
+                setSelectedId(item.theater.id);
+                setView('map');
+              }}
+            />
+          )}
+          ListEmptyComponent={
+            <Text style={[styles.empty, { padding: 32 }]}>
+              条件に合う上映がありません。{'\n'}距離か時間を広げてみてください。
+            </Text>
+          }
+        />
+      ) : (
+        <View style={{ flex: 1 }}>
+          <ResultsMap
+            origin={origin}
+            radiusKm={radiusKm}
+            theaters={theaters}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+          />
+          {selected.length > 0 && (
+            <View style={styles.sheet}>
+              <View style={styles.sheetHeader}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.sheetTitle}>{selected[0].theater.name}</Text>
+                  <Text style={styles.sheetSub}>
+                    {formatDistance(selected[0].distanceKm)}・{selected.length}件
+                  </Text>
+                </View>
+                <Pressable
+                  style={styles.routeButton}
+                  onPress={() =>
+                    Linking.openURL(
+                      directionsUrl(selected[0].theater.location.latitude, selected[0].theater.location.longitude),
+                    )
+                  }
+                >
+                  <Text style={styles.routeText}>ルート</Text>
+                </Pressable>
+              </View>
+              <FlatList
+                data={selected}
+                keyExtractor={(r) => r.id}
+                renderItem={({ item }) => <ShowingRow item={item} now={now} hideTheater />}
+                style={{ maxHeight: 240 }}
+              />
+            </View>
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.bg },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, backgroundColor: colors.bg },
+  loadingText: { color: colors.sub, fontSize: 14 },
+  toolbar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+  },
+  summary: { color: colors.sub, fontSize: 13, paddingHorizontal: 16, paddingVertical: 10 },
+  empty: { color: colors.sub, fontSize: 15, textAlign: 'center', lineHeight: 22 },
+  retry: { backgroundColor: colors.accent, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 20 },
+  retryText: { color: colors.accentText, fontWeight: '700' },
+  sheet: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: colors.card,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    paddingTop: 14,
+    paddingBottom: 24,
+  },
+  sheetHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 6 },
+  sheetTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
+  sheetSub: { color: colors.sub, fontSize: 13, marginTop: 2 },
+  routeButton: { backgroundColor: colors.accent, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 16 },
+  routeText: { color: colors.accentText, fontWeight: '700' },
+});

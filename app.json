@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "今すぐ映画にGO",
+    "slug": "cinema-now",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.azomethine.cinemanow"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "name": "今すぐ映画にGO",
+      "shortName": "映画にGO",
+      "themeColor": "#0F1115",
+      "backgroundColor": "#0F1115"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "近くの映画館を探すために現在地を使用します。"
+        }
+      ],
+      "expo-font",
+      "expo-sqlite"
+    ],
+    "scheme": "cinemanow",
+    "experiments": {
+      "baseUrl": "/imasugu-eiga-go"
+    }
+  }
+}

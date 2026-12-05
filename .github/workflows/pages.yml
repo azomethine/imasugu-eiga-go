@@ -1,0 +1,50 @@
+# ブラウザ版（iPhone の Safari で開く用）を作って GitHub Pages に置く。
+# main が更新されるたびに自動で動く（Actions タブの「pages」→「Run workflow」でも動かせる）。
+# 置かれるのはアプリの画面だけで、上映データは入っていない（データは Supabase にログインしたときだけ読める）。
+# 開く場所：https://azomethine.github.io/imasugu-eiga-go/
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Export web
+        run: |
+          npx expo export --platform web
+          # 結果画面などで再読み込みしても開けるように
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

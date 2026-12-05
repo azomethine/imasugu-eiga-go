@@ -1,0 +1,30 @@
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+
+import { colors } from '../lib/theme';
+
+export default function RootLayout() {
+  // タイムサーキット風の 7 セグメント表示用フォント（DSEG, SIL OFL 1.1）
+  const [fontsLoaded, fontError] = useFonts({
+    DSEG7: require('../../assets/fonts/DSEG7Classic-Bold.ttf'),
+    DSEG14: require('../../assets/fonts/DSEG14Classic-Bold.ttf'),
+  });
+  if (!fontsLoaded && !fontError) return null;
+
+  return (
+    <>
+      <StatusBar style="light" />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.bg },
+          headerTintColor: colors.text,
+          contentStyle: { backgroundColor: colors.bg },
+        }}
+      >
+        <Stack.Screen name="index" options={{ title: '今すぐ映画にGO' }} />
+        <Stack.Screen name="results" options={{ title: '検索結果', headerBackTitle: '条件' }} />
+      </Stack>
+    </>
+  );
+}
