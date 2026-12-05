@@ -25,7 +25,8 @@
       "name": "今すぐ映画にGO",
       "shortName": "映画にGO",
       "themeColor": "#0F1115",
-      "backgroundColor": "#0F1115"
+      "backgroundColor": "#0F1115",
+      "lang": "ja"
     },
     "plugins": [
       "expo-router",

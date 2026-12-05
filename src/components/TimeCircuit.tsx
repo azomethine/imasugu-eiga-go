@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 /**
  * バック・トゥ・ザ・フューチャーのデロリアンの「タイムサーキット」風表示。
- * MONTH / DAY / YEAR / AM・PM / HOUR : MIN を 7 セグメント風に並べる。
+ * MONTH / DAY / YEAR / HOUR : MIN（24 時間表示） を 7 セグメント風に並べる。
  */
 
 export const CIRCUIT_COLORS = {
@@ -57,7 +57,6 @@ type Props = {
 export function TimeCircuit({ title, date, color, size = 20, colonOn = true }: Props) {
   const c = CIRCUIT_COLORS[color];
   const h = date.getHours();
-  const pm = h >= 12;
   const lamp = (on: boolean) => [styles.lamp, on && { backgroundColor: c, shadowColor: c, shadowOpacity: 1 }];
 
   return (
@@ -72,14 +71,8 @@ export function TimeCircuit({ title, date, color, size = 20, colonOn = true }: P
         <Field label="YEAR">
           <Segment text={String(date.getFullYear())} color={c} size={size} />
         </Field>
-        <View style={styles.ampm}>
-          <Text style={styles.ampmLabel}>AM</Text>
-          <View style={lamp(!pm)} />
-          <Text style={styles.ampmLabel}>PM</Text>
-          <View style={lamp(pm)} />
-        </View>
         <Field label="HOUR">
-          <Segment text={pad2(h % 12 === 0 ? 12 : h % 12)} color={c} size={size} />
+          <Segment text={pad2(h)} color={c} size={size} />
         </Field>
         <View style={styles.colon}>
           <View style={[lamp(colonOn), styles.colonDot]} />
@@ -134,8 +127,6 @@ const styles = StyleSheet.create({
   },
   seg: { includeFontPadding: false },
   segLit: { position: 'absolute', left: 0, top: 0 },
-  ampm: { alignItems: 'center', gap: 2, paddingBottom: 2 },
-  ampmLabel: { fontSize: 7, fontWeight: '800', color: '#B3201B', backgroundColor: '#DDD', paddingHorizontal: 2 },
   lamp: {
     width: 6,
     height: 6,
