@@ -1,11 +1,11 @@
-import * as Location from 'expo-location';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AccountPanel } from '../components/AccountPanel';
 import { SegmentChoice } from '../components/SegmentChoice';
 import { TimeCircuit } from '../components/TimeCircuit';
+import { locate } from '../lib/locate';
 import { colors } from '../lib/theme';
 import type { LatLng } from '../lib/types';
 
@@ -37,34 +37,17 @@ export default function SearchScreen() {
   const now = useClock();
   const destination = new Date(now.getTime() + withinMinutes * 60_000);
 
-  useEffect(() => {
-    (async () => {
-      // Safari は https で開いたページでしか現在地を渡さない
-      if (Platform.OS === 'web' && typeof window !== 'undefined' && !window.isSecureContext) {
-        setLoc({ status: 'fallback', coords: FALLBACK, reason: 'https で開いていないため現在地を使えません' });
-        return;
-      }
-      try {
-        const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status !== 'granted') {
-          setLoc({ status: 'fallback', coords: FALLBACK, reason: '位置情報が許可されていません' });
-          return;
-        }
-        const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-        const coords = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
-        let label = '現在地';
-        try {
-          const [place] = await Location.reverseGeocodeAsync(coords);
-          if (place) label = [place.city, place.district ?? place.street].filter(Boolean).join(' ');
-        } catch {
-          // 住所が取れなくても検索はできるので無視
-        }
-        setLoc({ status: 'ok', coords, label: label || '現在地' });
-      } catch {
-        setLoc({ status: 'fallback', coords: FALLBACK, reason: '現在地を取得できませんでした' });
-      }
-    })();
+  const refreshLocation = useCallback(async () => {
+    setLoc({ status: 'loading' });
+    const r = await locate();
+    setLoc(r.ok ? { status: 'ok', coords: r.coords, label: r.label } : { status: 'fallback', coords: FALLBACK, reason: r.reason });
   }, []);
+
+  useEffect(() => {
+    // 画面を開いたら一度だけ現在地を取りに行く
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    refreshLocation();
+  }, [refreshLocation]);
 
   const search = () => {
     if (loc.status === 'loading') return;
@@ -115,7 +98,19 @@ export default function SearchScreen() {
         ) : loc.status === 'ok' ? (
           <Text style={styles.locText}>📍 {loc.label}</Text>
         ) : (
-          <Text style={styles.locText}>📍 東京駅を起点にします（{loc.reason}）</Text>
+          <View style={styles.fallback}>
+            <Text style={styles.locText}>📍 東京駅を起点にします（{loc.reason}）</Text>
+            {loc.reason.includes('許可') && (
+              <Text style={styles.locHelp}>
+                {Platform.OS === 'web'
+                  ? 'iPhone の「設定」→「プライバシーとセキュリティ」→「位置情報サービス」→「Safari Web サイト」を「使用中のみ」か「確認」にしてから、下を押してください'
+                  : 'iPhone の「設定」で、このアプリの位置情報を「使用中のみ」にしてから、下を押してください'}
+              </Text>
+            )}
+            <Pressable onPress={refreshLocation} hitSlop={8}>
+              <Text style={styles.retry}>現在地をもう一度取得する</Text>
+            </Pressable>
+          </View>
         )}
       </View>
 
@@ -159,6 +154,9 @@ const styles = StyleSheet.create({
   },
   locRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   locText: { color: colors.text, fontSize: 14 },
+  fallback: { gap: 8 },
+  locHelp: { color: colors.sub, fontSize: 12, lineHeight: 18 },
+  retry: { color: colors.soon, fontSize: 14, fontWeight: '700' },
   button: {
     backgroundColor: '#E2401C',
     borderRadius: 10,
