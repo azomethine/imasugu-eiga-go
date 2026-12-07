@@ -2,6 +2,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
+import { AppHeader } from '../components/AppHeader';
 import { colors } from '../lib/theme';
 
 export default function RootLayout() {
@@ -22,7 +23,10 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.bg },
         }}
       >
-        <Stack.Screen name="index" options={{ title: '今すぐ映画にGO' }} />
+        <Stack.Screen
+          name="index"
+          options={{ title: '今すぐ映画にGO', header: () => <AppHeader title="今すぐ映画に" accent="GO" /> }}
+        />
         <Stack.Screen name="results" options={{ title: '検索結果', headerBackTitle: '条件' }} />
       </Stack>
     </>

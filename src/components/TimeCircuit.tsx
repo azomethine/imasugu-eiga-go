@@ -108,12 +108,14 @@ const styles = StyleSheet.create({
   fieldLabel: {
     backgroundColor: '#B3201B',
     color: '#FFF',
-    fontSize: 8,
+    // 以前は 8px。読みやすいよう 14px に（iPhone SE の幅 375px でもパネルに収まる大きさ）
+    fontSize: 14,
+    lineHeight: 17,
     fontWeight: '800',
-    letterSpacing: 0.5,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    marginBottom: 3,
+    letterSpacing: 0.3,
+    paddingHorizontal: 4,
+    paddingVertical: 3,
+    marginBottom: 4,
     borderRadius: 2,
     overflow: 'hidden',
   },
@@ -141,9 +143,10 @@ const styles = StyleSheet.create({
   plate: {
     marginTop: 6,
     backgroundColor: '#151515',
-    paddingHorizontal: 10,
-    paddingVertical: 2,
+    paddingHorizontal: 12,
+    paddingVertical: 3,
     borderRadius: 2,
   },
-  plateText: { color: '#F2F2F2', fontSize: 11, fontWeight: '800', letterSpacing: 2 },
+  // 上の赤ラベルを大きくしたのに合わせて、少しだけ大きく（11px → 13px）
+  plateText: { color: '#F2F2F2', fontSize: 13, fontWeight: '800', letterSpacing: 2 },
 });
