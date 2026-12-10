@@ -49,7 +49,8 @@ const styles = StyleSheet.create({
   label: {
     backgroundColor: '#B3201B',
     color: '#FFF',
-    fontSize: 11,
+    // 読みやすいよう 11px → 14px に
+    fontSize: 14,
     fontWeight: '800',
     letterSpacing: 1,
     paddingHorizontal: 6,
@@ -57,7 +58,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     overflow: 'hidden',
   },
-  unit: { color: '#C9CED3', fontSize: 12, fontWeight: '700', letterSpacing: 1 },
+  unit: { color: '#C9CED3', fontSize: 14, fontWeight: '700', letterSpacing: 1 },
   row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   key: {
     minWidth: 58,
