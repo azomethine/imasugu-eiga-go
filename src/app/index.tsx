@@ -68,7 +68,6 @@ export default function SearchScreen() {
         <TimeCircuit title="DESTINATION TIME" date={destination} color="red" />
         <TimeCircuit title="PRESENT TIME" date={now} color="green" colonOn={now.getSeconds() % 2 === 0} />
       </View>
-      <Text style={styles.hint}>この時刻までに始まる上映を探します</Text>
 
       <View style={styles.controls}>
         <SegmentChoice
@@ -134,21 +133,22 @@ export default function SearchScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: 16, paddingBottom: 32, gap: 16 },
+  // iPhone SE（縦 667px）でも縦スクロールなしで「今すぐ探す」まで 1 画面に収まるよう、余白を詰めている
+  content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16, gap: 12 },
   circuits: {
-    gap: 10,
-    padding: 10,
+    gap: 8,
+    padding: 8,
     backgroundColor: '#5E6368',
     borderRadius: 8,
     borderWidth: 2,
     borderColor: '#3D4146',
   },
-  hint: { color: colors.sub, fontSize: 12, textAlign: 'center', marginTop: -8 },
-  controls: { gap: 18 },
+  controls: { gap: 12 },
   locationBox: {
     backgroundColor: colors.card,
     borderRadius: 8,
-    padding: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   button: {
     backgroundColor: '#E2401C',
     borderRadius: 10,
-    paddingVertical: 14,
+    paddingVertical: 8,
     alignItems: 'center',
     borderWidth: 2,
     borderColor: '#FF8A3D',
@@ -172,5 +172,5 @@ const styles = StyleSheet.create({
   buttonDisabled: { opacity: 0.5 },
   buttonPressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   buttonText: { color: '#FFF', fontSize: 18, fontWeight: '900' },
-  buttonSub: { color: '#FFD9C7', fontSize: 10, fontWeight: '800', letterSpacing: 3, marginTop: 2 },
+  buttonSub: { color: '#FFD9C7', fontSize: 10, fontWeight: '800', letterSpacing: 3, marginTop: 1 },
 });
