@@ -88,7 +88,8 @@ const styles = StyleSheet.create({
   box: {
     backgroundColor: colors.card,
     borderRadius: 8,
-    padding: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
     borderWidth: 1,
     borderColor: colors.border,
     gap: 10,

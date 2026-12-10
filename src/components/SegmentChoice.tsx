@@ -44,7 +44,7 @@ export function SegmentChoice({ label, unit, options, value, onChange, color }: 
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 8 },
+  wrap: { gap: 6 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   label: {
     backgroundColor: '#B3201B',
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
   key: {
     minWidth: 58,
     alignItems: 'center',
-    paddingVertical: 10,
+    paddingVertical: 7,
     paddingHorizontal: 10,
     backgroundColor: '#120A08',
     borderRadius: 4,
