@@ -5,7 +5,7 @@ import { ActivityIndicator, FlatList, Linking, Pressable, StyleSheet, Text, View
 import { ChoiceRow } from '../components/ChoiceRow';
 import { ResultsMap } from '../components/ResultsMap';
 import { ShowingRow } from '../components/ShowingRow';
-import { directionsUrl } from '../lib/format';
+import { directionsUrl, formatDateTime } from '../lib/format';
 import { formatDistance, minTravelMinutes } from '../lib/geo';
 import { showtimeProvider } from '../lib/provider';
 import { colors } from '../lib/theme';
@@ -36,15 +36,23 @@ function useNow() {
 }
 
 export default function ResultsScreen() {
-  const params = useLocalSearchParams<{ lat: string; lng: string; radius: string; within: string }>();
+  const params = useLocalSearchParams<{ lat: string; lng: string; radius: string; within: string; at?: string }>();
   const origin = useMemo(
     () => ({ latitude: Number(params.lat), longitude: Number(params.lng) }),
     [params.lat, params.lng],
   );
   const radiusKm = Number(params.radius);
   const withinMinutes = Number(params.within);
+  // その時映画GO：この日時を基準に探す（無ければ今すぐ映画にGO）
+  const atMs = params.at ? Number(params.at) : null;
 
-  const now = useNow();
+  const realNow = useNow();
+  // 「あと◯分」や間に合うかどうかの基準になる時刻。その時モードでは入れた日時（過ぎたら今）
+  const now = useMemo(
+    () => (atMs && atMs > realNow.getTime() ? new Date(atMs) : realNow),
+    [atMs, realNow],
+  );
+  const conditionText = atMs ? `${formatDateTime(new Date(atMs))}から${withinMinutes}分以内` : `${withinMinutes}分以内`;
   const [results, setResults] = useState<ShowingResult[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<View_>('list');
@@ -55,13 +63,16 @@ export default function ResultsScreen() {
     setError(null);
     setResults(null);
     try {
-      setResults(await showtimeProvider.search({ origin, radiusKm, withinMinutes }));
+      const at = atMs && atMs > Date.now() ? new Date(atMs) : undefined;
+      setResults(await showtimeProvider.search({ origin, radiusKm, withinMinutes, at }));
     } catch (e) {
       setError(`上映情報を取得できませんでした\n（${(e as Error).message}）`);
     }
-  }, [origin, radiusKm, withinMinutes]);
+  }, [origin, radiusKm, withinMinutes, atMs]);
 
   useEffect(() => {
+    // 条件が変わったら取り直す
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
   }, [load]);
 
@@ -106,7 +117,7 @@ export default function ResultsScreen() {
       <View style={styles.center}>
         <ActivityIndicator size="large" color={colors.accent} />
         <Text style={styles.loadingText}>
-          半径{radiusKm}km・{withinMinutes}分以内の上映を検索中…
+          半径{radiusKm}km・{conditionText}の上映を検索中…
         </Text>
       </View>
     );
@@ -119,7 +130,7 @@ export default function ResultsScreen() {
         {view === 'list' && <ChoiceRow options={SORT_OPTIONS} value={sort} onChange={setSort} />}
       </View>
       <Text style={styles.summary}>
-        {theaters.length}館・{visible.length}件（半径{radiusKm}km／{withinMinutes}分以内）
+        {theaters.length}館・{visible.length}件（半径{radiusKm}km／{conditionText}）
         {unreachable > 0 ? `\n間に合わない${unreachable}件は非表示` : ''}
       </Text>
 

@@ -47,6 +47,12 @@ export function createSupabaseProvider(sb: SupabaseClient): ShowtimeProvider {
   }
 
   return {
+    async listTheaters() {
+      const { data: session } = await sb.auth.getSession();
+      if (!session.session) throw new Error('検索画面の下の「データ：ログイン」からログインしてください');
+      return loadTheaters();
+    },
+
     async search(query) {
       const { data: session } = await sb.auth.getSession();
       if (!session.session) throw new Error('検索画面の下の「データ：ログイン」からログインしてください');
@@ -63,7 +69,7 @@ export function createSupabaseProvider(sb: SupabaseClient): ShowtimeProvider {
       }
       if (nearby.size === 0) return [];
 
-      const now = new Date();
+      const now = query.at ?? new Date();
       const deadline = new Date(now.getTime() + query.withinMinutes * 60_000);
       const rows: ShowingRow[] = [];
       for (let from = 0; ; from += PAGE) {

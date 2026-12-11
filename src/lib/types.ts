@@ -24,6 +24,8 @@ export type SearchQuery = {
   origin: LatLng;
   radiusKm: number;
   withinMinutes: number;
+  /** この時刻から withinMinutes 分以内に始まる上映を探す（無ければ今） */
+  at?: Date;
 };
 
 /** 検索結果 1 件。上映情報に映画館と距離をくっつけたもの */
@@ -37,4 +39,6 @@ export type ShowingResult = Showing & {
  */
 export interface ShowtimeProvider {
   search(query: SearchQuery): Promise<ShowingResult[]>;
+  /** 映画館の一覧（「その時」の場所を映画館名で選ぶとき用）。near があればその周りの館 */
+  listTheaters(near: LatLng): Promise<Theater[]>;
 }
