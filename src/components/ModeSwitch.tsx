@@ -7,7 +7,7 @@ const OPTIONS: { value: Mode; label: string; color: string }[] = [
   { value: 'then', label: '🕰 そのとき', color: '#3DFF5C' },
 ];
 
-/** 「今すぐ映画へGO」と「そのとき、その場所から映画へGO」を切り替えるスイッチ */
+/** 「今すぐ映画へGO」と「そのときそこから映画へGO」を切り替えるスイッチ */
 export function ModeSwitch({ value, onChange }: { value: Mode; onChange: (m: Mode) => void }) {
   return (
     <View style={styles.wrap} accessibilityRole="radiogroup">

@@ -97,10 +97,10 @@ export default function SearchScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Stack.Screen
         options={{
-          title: then ? 'そのとき、その場所から映画へGO' : '今すぐ映画へGO',
+          title: then ? 'そのときそこから映画へGO' : '今すぐ映画へGO',
           header: () =>
             then ? (
-              <AppHeader lead="そのとき、その場所から" title="映画へ" accent="GO" />
+              <AppHeader lead="そのときそこから" title="映画へ" accent="GO" />
             ) : (
               <AppHeader title="今すぐ映画へ" accent="GO" />
             ),
