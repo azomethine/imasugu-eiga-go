@@ -6,7 +6,7 @@ import { ChoiceRow } from '../components/ChoiceRow';
 import { ResultsMap } from '../components/ResultsMap';
 import { ShowingRow } from '../components/ShowingRow';
 import { directionsUrl } from '../lib/format';
-import { formatDistance } from '../lib/geo';
+import { formatDistance, minTravelMinutes } from '../lib/geo';
 import { showtimeProvider } from '../lib/provider';
 import { colors } from '../lib/theme';
 import type { ShowingResult, Theater } from '../lib/types';
@@ -65,11 +65,14 @@ export default function ResultsScreen() {
     load();
   }, [load]);
 
-  // 開始時刻を過ぎた上映は自動で消す
-  const visible = useMemo(
-    () => (results ?? []).filter((r) => r.startsAt.getTime() >= now.getTime()),
-    [results, now],
-  );
+  // 開始時刻を過ぎた上映と、今から急いでも明らかに間に合わない上映は自動で消す
+  const { visible, unreachable } = useMemo(() => {
+    const upcoming = (results ?? []).filter((r) => r.startsAt.getTime() >= now.getTime());
+    const ok = upcoming.filter(
+      (r) => (r.startsAt.getTime() - now.getTime()) / 60_000 >= minTravelMinutes(r.distanceKm),
+    );
+    return { visible: ok, unreachable: upcoming.length - ok.length };
+  }, [results, now]);
 
   const sorted = useMemo(
     () =>
@@ -117,6 +120,7 @@ export default function ResultsScreen() {
       </View>
       <Text style={styles.summary}>
         {theaters.length}館・{visible.length}件（半径{radiusKm}km／{withinMinutes}分以内）
+        {unreachable > 0 ? `\n間に合わない${unreachable}件は非表示` : ''}
       </Text>
 
       {view === 'list' ? (
