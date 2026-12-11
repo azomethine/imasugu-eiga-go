@@ -4,17 +4,28 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../lib/theme';
 
 /**
- * 検索画面の見出し「今すぐ映画へGO」／「そのとき映画へGO」。
+ * 検索画面の見出し「今すぐ映画へGO」／「そのとき、その場所から映画へGO」。
+ * lead を渡すと、その文字を小さめの 1 行目にして、title＋accent を大きな 2 行目に置く（長い見出しが 1 行に入らないため）。
  * バック・トゥ・ザ・フューチャーのロゴ風に、オレンジ→黄色のグラデーション文字＋軽いグロー。
  * ・文字の上が切れないよう、行の高さ（lineHeight）を文字サイズより十分大きくし、overflow で切らない
  * ・iPhone のノッチ／ステータスバーに被らないよう、上に safe-area の余白を足す
  * ・グラデーション文字はブラウザ（Safari）用。iPhone アプリ版は単色＋グローで代用
  */
-export function AppHeader({ title, accent }: { title: string; accent: string }) {
+export function AppHeader({ title, accent, lead }: { title: string; accent: string; lead?: string }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.wrap, { paddingTop: insets.top + 14 }]}>
-      <Text style={[styles.title, gradientText]} accessibilityRole="header" numberOfLines={1}>
+      {lead ? (
+        <Text style={[styles.lead, gradientText]} numberOfLines={1} accessibilityElementsHidden importantForAccessibility="no">
+          {lead}
+        </Text>
+      ) : null}
+      <Text
+        style={[styles.title, gradientText]}
+        accessibilityRole="header"
+        accessibilityLabel={lead ? `${lead}${title}${accent}` : undefined}
+        numberOfLines={1}
+      >
         {title}
         <Text style={[styles.accent, gradientText]}>{accent}</Text>
       </Text>
@@ -25,6 +36,7 @@ export function AppHeader({ title, accent }: { title: string; accent: string }) 
 
 const TITLE_SIZE = 30;
 const ACCENT_SIZE = 36;
+const LEAD_SIZE = 20;
 
 // Web だけで使える CSS（react-native の型には無いので any で渡す）
 const gradientText = Platform.select<object>({
@@ -66,6 +78,15 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     textAlign: 'center',
     // 斜体の「GO」の右端が切れないよう少し余白
+    paddingHorizontal: 6,
+  },
+  lead: {
+    fontSize: LEAD_SIZE,
+    // 1 行目は小さい文字なので、行の高さも小さめに
+    lineHeight: Math.round(LEAD_SIZE * 1.5),
+    fontWeight: '800',
+    letterSpacing: 1,
+    textAlign: 'center',
     paddingHorizontal: 6,
   },
   accent: {
