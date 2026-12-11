@@ -13,7 +13,7 @@ import { colors } from '../lib/theme';
 export function AppHeader({ title, accent }: { title: string; accent: string }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.wrap, { paddingTop: insets.top + 6 }]}>
+    <View style={[styles.wrap, { paddingTop: insets.top + 14 }]}>
       <Text style={[styles.title, gradientText]} accessibilityRole="header" numberOfLines={1}>
         {title}
         <Text style={[styles.accent, gradientText]}>{accent}</Text>
@@ -60,8 +60,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: TITLE_SIZE,
-    // 文字サイズの 1.25 倍の行の高さを取って、上下が切れないようにする（1 画面に収めるため 1.35 倍から少し詰めた）
-    lineHeight: Math.round(ACCENT_SIZE * 1.25),
+    // 文字サイズの 1.35 倍の行の高さを取って、上下が切れないようにする
+    lineHeight: Math.round(ACCENT_SIZE * 1.35),
     fontWeight: '900',
     letterSpacing: 1,
     textAlign: 'center',
