@@ -1,6 +1,6 @@
 {
-  "name": "今すぐ映画にGO",
-  "short_name": "映画にGO",
+  "name": "今すぐ映画へGO",
+  "short_name": "映画へGO",
   "start_url": "/imasugu-eiga-go/",
   "scope": "/imasugu-eiga-go/",
   "display": "standalone",

@@ -6,7 +6,7 @@ import type { LatLng } from '../lib/types';
 
 type Props = { center: LatLng; picked: LatLng | null; onPick: (p: LatLng) => void };
 
-/** iPhone アプリ用：地図をタップして「その時いる場所」を選ぶ（Web 版は PlaceMap.web.tsx） */
+/** iPhone アプリ用：地図をタップして「そのときいる場所」を選ぶ（Web 版は PlaceMap.web.tsx） */
 export function PlaceMap({ center, picked, onPick }: Props) {
   const mapRef = useRef<MapView>(null);
   const [initial] = useState({ ...center, latitudeDelta: 0.03, longitudeDelta: 0.03 });

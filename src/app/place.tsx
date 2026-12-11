@@ -28,7 +28,7 @@ type Row =
   | { kind: 'credit'; key: string };
 
 /**
- * 「その時いる場所」を選ぶ画面。
+ * 「そのときいる場所」を選ぶ画面。
  * ・地図をタップ ・現在地 ・映画館名で探す ・駅名/お店名/地名で探す の 4 通り。
  * 駅名などは検索ボタンを押したときだけ OpenStreetMap の Nominatim に問い合わせる（placeSearch.ts）。
  */
@@ -235,7 +235,7 @@ export default function PlaceScreen() {
 
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 12 }]}>
         <Text style={styles.picked} numberOfLines={2}>
-          {picked ? `📍 ${picked.label}` : '地図をタップして、その時いる場所を選んでください'}
+          {picked ? `📍 ${picked.label}` : '地図をタップして、そのときいる場所を選んでください'}
         </Text>
         {locError && <Text style={styles.error}>{locError}</Text>}
         <View style={styles.buttons}>

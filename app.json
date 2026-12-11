@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "今すぐ映画にGO",
+    "name": "今すぐ映画へGO",
     "slug": "cinema-now",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -22,8 +22,8 @@
     "web": {
       "favicon": "./assets/favicon.png",
       "output": "single",
-      "name": "今すぐ映画にGO",
-      "shortName": "映画にGO",
+      "name": "今すぐ映画へGO",
+      "shortName": "映画へGO",
       "themeColor": "#0F1115",
       "backgroundColor": "#0F1115",
       "lang": "ja"

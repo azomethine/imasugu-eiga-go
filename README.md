@@ -1,4 +1,4 @@
-# 今すぐ映画にGO（imasugu-eiga-go）
+# 今すぐ映画へGO（imasugu-eiga-go）
 
 今いる場所から半径◯km以内、今から◯分以内に始まる映画をすぐ探せる iOS アプリ（Expo / React Native）。
 

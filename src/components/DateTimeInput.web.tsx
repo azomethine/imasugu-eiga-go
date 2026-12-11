@@ -22,7 +22,7 @@ export function DateTimeInput({ value, onChange, children }: Props) {
       {children}
       <input
         type="datetime-local"
-        aria-label="その時の日時"
+        aria-label="そのときの日時"
         value={toLocal(value)}
         min={toLocal(now)}
         max={toLocal(max)}
