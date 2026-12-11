@@ -22,7 +22,7 @@ const pinStyle: L.CircleMarkerOptions = {
   interactive: false,
 };
 
-/** Web（Safari）用：地図をタップして「その時いる場所」を選ぶ */
+/** Web（Safari）用：地図をタップして「そのときいる場所」を選ぶ */
 export function PlaceMap({ center, picked, onPick }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);

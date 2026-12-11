@@ -20,7 +20,7 @@ export function DateTimeInput({ value, onChange, children }: Props) {
   const shift = (min: number) => onChange(new Date(value.getTime() + min * 60_000));
   return (
     <>
-      <Pressable onPress={() => setOpen(true)} accessibilityLabel="その時の日時を変える">
+      <Pressable onPress={() => setOpen(true)} accessibilityLabel="そのときの日時を変える">
         {children}
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>

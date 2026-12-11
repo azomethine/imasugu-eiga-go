@@ -4,7 +4,7 @@ import type { Mode } from '../lib/plan';
 
 const OPTIONS: { value: Mode; label: string; color: string }[] = [
   { value: 'now', label: '⚡ 今すぐ', color: '#FF4A1C' },
-  { value: 'then', label: '🕰 その時', color: '#3DFF5C' },
+  { value: 'then', label: '🕰 そのとき', color: '#3DFF5C' },
 ];
 
 /** 「今すぐ映画へGO」と「そのとき、その場所から映画へGO」を切り替えるスイッチ */

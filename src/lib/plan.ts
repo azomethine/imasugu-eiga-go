@@ -4,7 +4,7 @@ import type { LatLng } from './types';
 
 /**
  * 「今すぐ映画へGO」と「そのとき、その場所から映画へGO」の切り替えと、
- * その時モードで入れた日時・場所を、画面をまたいで覚えておく小さな入れ物。
+ * そのときモードで入れた日時・場所を、画面をまたいで覚えておく小さな入れ物。
  * 次に開いたときも同じ状態で始まるよう、端末（localStorage）にも保存する。
  */
 
@@ -16,7 +16,7 @@ type Plan = { mode: Mode; at: Date; place: Place | null };
 export const MAX_DAYS_AHEAD = 7;
 const KEY = 'sonotoki-plan';
 
-/** 初めて開いたときの「その時」：2 時間後を 30 分単位に切り上げた時刻 */
+/** 初めて開いたときの「そのとき」：2 時間後を 30 分単位に切り上げた時刻 */
 function defaultAt(): Date {
   const d = new Date(Date.now() + 2 * 3600_000);
   d.setSeconds(0, 0);

@@ -42,7 +42,7 @@ export default function SearchScreen() {
   const destination = new Date(now.getTime() + withinMinutes * 60_000);
   const plan = usePlan();
   const then = plan.mode === 'then';
-  // その時モードで、入れた日時が過ぎてしまったら今を使う
+  // そのときモードで、入れた日時が過ぎてしまったら今を使う
   const at = plan.at.getTime() < now.getTime() ? now : plan.at;
 
   const refreshLocation = useCallback(async () => {
@@ -121,7 +121,7 @@ export default function SearchScreen() {
 
       <View style={styles.controls}>
         <SegmentChoice
-          label={then ? 'その時から' : '上映開始まで'}
+          label={then ? 'そのときから' : '上映開始まで'}
           unit="MIN"
           options={WITHIN_OPTIONS}
           value={withinMinutes}
@@ -142,7 +142,7 @@ export default function SearchScreen() {
         {then ? (
           <Pressable onPress={pickPlace} style={styles.locRow} accessibilityRole="button">
             <Text style={[styles.locText, { flex: 1 }]} numberOfLines={1}>
-              📍 {plan.place ? plan.place.label : 'その時いる場所を選んでください'}
+              📍 {plan.place ? plan.place.label : 'そのときいる場所を選んでください'}
             </Text>
             <Text style={styles.retry}>{plan.place ? '変更 ›' : '選ぶ ›'}</Text>
           </Pressable>
@@ -179,7 +179,7 @@ export default function SearchScreen() {
           pressed && styles.buttonPressed,
         ]}
       >
-        <Text style={styles.buttonText}>{then ? '🕰 その時で探す' : '⚡ 今すぐ探す'}</Text>
+        <Text style={styles.buttonText}>{then ? '🕰 そのときで探す' : '⚡ 今すぐ探す'}</Text>
         <Text style={styles.buttonSub}>88 MPH</Text>
       </Pressable>
 

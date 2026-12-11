@@ -39,6 +39,6 @@ export type ShowingResult = Showing & {
  */
 export interface ShowtimeProvider {
   search(query: SearchQuery): Promise<ShowingResult[]>;
-  /** 映画館の一覧（「その時」の場所を映画館名で選ぶとき用）。near があればその周りの館 */
+  /** 映画館の一覧（「そのとき」の場所を映画館名で選ぶとき用）。near があればその周りの館 */
   listTheaters(near: LatLng): Promise<Theater[]>;
 }

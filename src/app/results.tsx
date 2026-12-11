@@ -47,7 +47,7 @@ export default function ResultsScreen() {
   const atMs = params.at ? Number(params.at) : null;
 
   const realNow = useNow();
-  // 「あと◯分」や間に合うかどうかの基準になる時刻。その時モードでは入れた日時（過ぎたら今）
+  // 「あと◯分」や間に合うかどうかの基準になる時刻。そのときモードでは入れた日時（過ぎたら今）
   const now = useMemo(
     () => (atMs && atMs > realNow.getTime() ? new Date(atMs) : realNow),
     [atMs, realNow],
