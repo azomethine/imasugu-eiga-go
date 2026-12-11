@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../lib/theme';
 
 /**
- * 検索画面の見出し「今すぐ映画にGO」／「そのとき映画へGO」。
+ * 検索画面の見出し「今すぐ映画へGO」／「そのとき映画へGO」。
  * バック・トゥ・ザ・フューチャーのロゴ風に、オレンジ→黄色のグラデーション文字＋軽いグロー。
  * ・文字の上が切れないよう、行の高さ（lineHeight）を文字サイズより十分大きくし、overflow で切らない
  * ・iPhone のノッチ／ステータスバーに被らないよう、上に safe-area の余白を足す

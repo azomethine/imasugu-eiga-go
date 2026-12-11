@@ -43,7 +43,7 @@ export default function ResultsScreen() {
   );
   const radiusKm = Number(params.radius);
   const withinMinutes = Number(params.within);
-  // そのとき映画へGO：この日時を基準に探す（無ければ今すぐ映画にGO）
+  // そのとき映画へGO：この日時を基準に探す（無ければ今すぐ映画へGO）
   const atMs = params.at ? Number(params.at) : null;
 
   const realNow = useNow();

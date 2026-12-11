@@ -97,8 +97,8 @@ export default function SearchScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Stack.Screen
         options={{
-          title: then ? 'そのとき映画へGO' : '今すぐ映画にGO',
-          header: () => <AppHeader title={then ? 'そのとき映画へ' : '今すぐ映画に'} accent="GO" />,
+          title: then ? 'そのとき映画へGO' : '今すぐ映画へGO',
+          header: () => <AppHeader title={then ? 'そのとき映画へ' : '今すぐ映画へ'} accent="GO" />,
         }}
       />
       <ModeSwitch value={plan.mode} onChange={setMode} />
