@@ -74,11 +74,15 @@ function buildShowings(theaters: Theater[], now: Date): Showing[] {
 }
 
 export const mockProvider: ShowtimeProvider = {
+  async listTheaters(near) {
+    return buildTheaters({ origin: near, radiusKm: 0, withinMinutes: 0 });
+  },
+
   async search(query) {
     // 通信している雰囲気を出す
     await new Promise((resolve) => setTimeout(resolve, 600));
 
-    const now = new Date();
+    const now = query.at ?? new Date();
     const deadline = now.getTime() + query.withinMinutes * 60_000;
     const theaters = buildTheaters(query);
     const byId = new Map(theaters.map((t) => [t.id, t]));

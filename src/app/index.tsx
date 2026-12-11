@@ -1,11 +1,15 @@
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AccountPanel } from '../components/AccountPanel';
+import { AppHeader } from '../components/AppHeader';
+import { DateTimeInput } from '../components/DateTimeInput';
+import { ModeSwitch } from '../components/ModeSwitch';
 import { SegmentChoice } from '../components/SegmentChoice';
 import { TimeCircuit } from '../components/TimeCircuit';
 import { locate } from '../lib/locate';
+import { setAt, setMode, usePlan } from '../lib/plan';
 import { colors } from '../lib/theme';
 import type { LatLng } from '../lib/types';
 
@@ -36,6 +40,10 @@ export default function SearchScreen() {
   const [loc, setLoc] = useState<LocState>({ status: 'loading' });
   const now = useClock();
   const destination = new Date(now.getTime() + withinMinutes * 60_000);
+  const plan = usePlan();
+  const then = plan.mode === 'then';
+  // その時モードで、入れた日時が過ぎてしまったら今を使う
+  const at = plan.at.getTime() < now.getTime() ? now : plan.at;
 
   const refreshLocation = useCallback(async () => {
     setLoc({ status: 'loading' });
@@ -49,7 +57,23 @@ export default function SearchScreen() {
     refreshLocation();
   }, [refreshLocation]);
 
+  const canSearch = then ? plan.place !== null : loc.status !== 'loading';
+
   const search = () => {
+    if (then) {
+      if (!plan.place) return;
+      router.push({
+        pathname: '/results',
+        params: {
+          lat: String(plan.place.coords.latitude),
+          lng: String(plan.place.coords.longitude),
+          radius: String(radiusKm),
+          within: String(withinMinutes),
+          at: String(at.getTime()),
+        },
+      });
+      return;
+    }
     if (loc.status === 'loading') return;
     router.push({
       pathname: '/results',
@@ -62,16 +86,37 @@ export default function SearchScreen() {
     });
   };
 
+  const pickPlace = () =>
+    router.push({
+      pathname: '/place',
+      params:
+        loc.status === 'ok' ? { lat: String(loc.coords.latitude), lng: String(loc.coords.longitude) } : {},
+    });
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <Stack.Screen
+        options={{
+          title: then ? 'その時映画GO' : '今すぐ映画にGO',
+          header: () => <AppHeader title={then ? 'その時映画' : '今すぐ映画に'} accent="GO" />,
+        }}
+      />
+      <ModeSwitch value={plan.mode} onChange={setMode} />
+
       <View style={styles.circuits}>
-        <TimeCircuit title="DESTINATION TIME" date={destination} color="red" />
+        {then ? (
+          <DateTimeInput value={at} onChange={setAt}>
+            <TimeCircuit title="DESTINATION TIME ▶ タップで変更" date={at} color="red" />
+          </DateTimeInput>
+        ) : (
+          <TimeCircuit title="DESTINATION TIME" date={destination} color="red" />
+        )}
         <TimeCircuit title="PRESENT TIME" date={now} color="green" colonOn={now.getSeconds() % 2 === 0} />
       </View>
 
       <View style={styles.controls}>
         <SegmentChoice
-          label="上映開始まで"
+          label={then ? 'その時から' : '上映開始まで'}
           unit="MIN"
           options={WITHIN_OPTIONS}
           value={withinMinutes}
@@ -89,7 +134,14 @@ export default function SearchScreen() {
       </View>
 
       <View style={styles.locationBox}>
-        {loc.status === 'loading' ? (
+        {then ? (
+          <Pressable onPress={pickPlace} style={styles.locRow} accessibilityRole="button">
+            <Text style={[styles.locText, { flex: 1 }]} numberOfLines={1}>
+              📍 {plan.place ? plan.place.label : 'その時いる場所を選んでください'}
+            </Text>
+            <Text style={styles.retry}>{plan.place ? '変更 ›' : '選ぶ ›'}</Text>
+          </Pressable>
+        ) : loc.status === 'loading' ? (
           <View style={styles.locRow}>
             <ActivityIndicator color={colors.sub} />
             <Text style={styles.locText}>現在地を取得中…</Text>
@@ -115,14 +167,14 @@ export default function SearchScreen() {
 
       <Pressable
         onPress={search}
-        disabled={loc.status === 'loading'}
+        disabled={!canSearch}
         style={({ pressed }) => [
           styles.button,
-          loc.status === 'loading' && styles.buttonDisabled,
+          !canSearch && styles.buttonDisabled,
           pressed && styles.buttonPressed,
         ]}
       >
-        <Text style={styles.buttonText}>⚡ 今すぐ探す</Text>
+        <Text style={styles.buttonText}>{then ? '🕰 その時で探す' : '⚡ 今すぐ探す'}</Text>
         <Text style={styles.buttonSub}>88 MPH</Text>
       </Pressable>
 
