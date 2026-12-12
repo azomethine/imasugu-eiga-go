@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatStartsIn, formatTime } from '../lib/format';
 import { formatDistance } from '../lib/geo';
 import { colors } from '../lib/theme';
+import { OFFICIAL_SITES } from '../lib/officialSites';
 import type { ShowingResult } from '../lib/types';
 
 type Props = {
@@ -16,14 +17,31 @@ type Props = {
 };
 
 /** MovieWalker の映画館ページ（予約ページが無い上映のときの行き先）かどうか */
-export function isTheaterPageUrl(url: string): boolean {
+function isTheaterPageUrl(url: string): boolean {
   return /moviewalker\.jp\/th\d+\/schedule/.test(url);
+}
+
+export type ShowingLink = { url: string; label: string };
+
+/**
+ * その回をタップしたときに開く先。公式を優先する：
+ * 1. その回の公式予約ページ（上映データに入っているもの）
+ * 2. 映画館の公式サイト（officialSites.ts で確認済みのもの）
+ * 3. どちらも無ければ MovieWalker の映画館ページ
+ */
+export function showingLink(item: ShowingResult): ShowingLink | undefined {
+  const url = item.bookingUrl;
+  if (url && !isTheaterPageUrl(url)) return { url, label: '予約 ›' };
+  const official = OFFICIAL_SITES[item.theaterId];
+  if (official) return { url: official, label: '公式サイト ›' };
+  if (url) return { url, label: '上映ページ ›' };
+  return undefined;
 }
 
 export function ShowingRow({ item, now, onPress, hideTheater, showLink }: Props) {
   const minutesLeft = (item.startsAt.getTime() - now.getTime()) / 60_000;
   const end = new Date(item.startsAt.getTime() + item.durationMinutes * 60_000);
-  const link = showLink && item.bookingUrl ? item.bookingUrl : undefined;
+  const link = showLink ? showingLink(item) : undefined;
 
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
@@ -38,7 +56,7 @@ export function ShowingRow({ item, now, onPress, hideTheater, showLink }: Props)
           <Text style={[styles.title, link && styles.titleLink]} numberOfLines={1}>
             {item.movieTitle}
           </Text>
-          {link && <Text style={styles.linkTag}>{isTheaterPageUrl(link) ? '上映ページ ›' : '予約 ›'}</Text>}
+          {link && <Text style={styles.linkTag}>{link.label}</Text>}
         </View>
         {!hideTheater && (
           <Text style={styles.theater} numberOfLines={1}>

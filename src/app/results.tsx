@@ -13,7 +13,7 @@ import {
 
 import { ChoiceRow } from '../components/ChoiceRow';
 import { ResultsMap } from '../components/ResultsMap';
-import { ShowingRow } from '../components/ShowingRow';
+import { ShowingRow, showingLink } from '../components/ShowingRow';
 import { directionsUrl, formatDateTime } from '../lib/format';
 import { formatDistance } from '../lib/geo';
 import type { WalkRoute } from '../lib/route';
@@ -210,7 +210,10 @@ export default function ResultsScreen() {
                     now={now}
                     hideTheater
                     showLink
-                    onPress={item.bookingUrl ? () => Linking.openURL(item.bookingUrl!) : undefined}
+                    onPress={() => {
+                      const link = showingLink(item);
+                      if (link) Linking.openURL(link.url);
+                    }}
                   />
                 )}
                 style={{ maxHeight: sheetListMax }}
