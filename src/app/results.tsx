@@ -13,13 +13,19 @@ import {
 
 import { ChoiceRow } from '../components/ChoiceRow';
 import { ResultsMap } from '../components/ResultsMap';
-import { ShowingRow } from '../components/ShowingRow';
+import { ShowingRow, showingLink } from '../components/ShowingRow';
 import { directionsUrl, formatDateTime } from '../lib/format';
 import { formatDistance } from '../lib/geo';
 import type { WalkRoute } from '../lib/route';
 import { showtimeProvider } from '../lib/provider';
 import { colors } from '../lib/theme';
 import type { ShowingResult, Theater } from '../lib/types';
+
+/** その回の予約ページ（公式優先）を Safari で開く */
+function openShowingLink(item: ShowingResult) {
+  const link = showingLink(item);
+  if (link) Linking.openURL(link.url);
+}
 
 type View_ = 'list' | 'map';
 type Sort = 'distance' | 'time';
@@ -155,6 +161,8 @@ export default function ResultsScreen() {
             <ShowingRow
               item={item}
               now={now}
+              showLink
+              onTitlePress={() => openShowingLink(item)}
               onPress={() => {
                 setSelectedId(item.theater.id);
                 setView('map');
@@ -210,7 +218,8 @@ export default function ResultsScreen() {
                     now={now}
                     hideTheater
                     showLink
-                    onPress={item.bookingUrl ? () => Linking.openURL(item.bookingUrl!) : undefined}
+                    onPress={() => openShowingLink(item)}
+                    onTitlePress={() => openShowingLink(item)}
                   />
                 )}
                 style={{ maxHeight: sheetListMax }}
