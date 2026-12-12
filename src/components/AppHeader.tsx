@@ -4,8 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../lib/theme';
 
 /**
- * 検索画面の見出し「いますぐ映画へGO」／「そのとき そこから映画へGO」。
- * 「いますぐ」と「そのとき そこから」は同じ小さめの文字（lead）で、「映画へGO」は大きい文字。
+ * 検索画面の見出し「いますぐ ここから映画へGO」／「そのとき そこから映画へGO」。
+ * 「いますぐ ここから」と「そのとき そこから」は同じ小さめの文字（lead）で、「映画へGO」は大きい文字。
  * lead を渡すと、その文字を同じ行の左に小さめの文字で置く（モードを切り替えても見出しの高さが変わらないよう、常に 1 行）。
  * バック・トゥ・ザ・フューチャーのロゴ風に、オレンジ→黄色のグラデーション文字＋軽いグロー。
  * ・文字の上が切れないよう、行の高さ（lineHeight）を文字サイズより十分大きくし、overflow で切らない
@@ -17,9 +17,9 @@ export function AppHeader({ title, accent, lead }: { title: string; accent: stri
   return (
     <View style={[styles.wrap, { paddingTop: insets.top + 14 }]}>
       {/*
-        「今すぐ」と「そのとき」を切り替えても下の時計やボタンが上下に動かないよう、
+        「いますぐ」と「そのとき」を切り替えても下の時計やボタンが上下に動かないよう、
         見出しは どちらのモードでも必ず 1 行（同じ高さ）にする。
-        lead（「いますぐ」／「そのとき そこから」）は 2 行目に分けず、同じ行の左に小さめの文字で並べる。
+        lead（「いますぐ ここから」／「そのとき そこから」）は 2 行目に分けず、同じ行の左に小さめの文字で並べる。
       */}
       <Text
         style={[styles.title, gradientText]}

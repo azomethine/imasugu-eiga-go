@@ -3,11 +3,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Mode } from '../lib/plan';
 
 const OPTIONS: { value: Mode; label: string; color: string }[] = [
-  { value: 'now', label: '⚡ 今すぐ', color: '#FF4A1C' },
+  { value: 'now', label: '⚡ いますぐ', color: '#FF4A1C' },
   { value: 'then', label: '🕰 そのとき', color: '#3DFF5C' },
 ];
 
-/** 「今すぐ映画へGO」と「そのときそこから映画へGO」を切り替えるスイッチ */
+/** 「いますぐ ここから映画へGO」と「そのとき そこから映画へGO」を切り替えるスイッチ */
 export function ModeSwitch({ value, onChange }: { value: Mode; onChange: (m: Mode) => void }) {
   return (
     <View style={styles.wrap} accessibilityRole="radiogroup">
