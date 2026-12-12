@@ -21,6 +21,12 @@ import { showtimeProvider } from '../lib/provider';
 import { colors } from '../lib/theme';
 import type { ShowingResult, Theater } from '../lib/types';
 
+/** その回の予約ページ（公式優先）を Safari で開く */
+function openShowingLink(item: ShowingResult) {
+  const link = showingLink(item);
+  if (link) Linking.openURL(link.url);
+}
+
 type View_ = 'list' | 'map';
 type Sort = 'distance' | 'time';
 
@@ -155,6 +161,8 @@ export default function ResultsScreen() {
             <ShowingRow
               item={item}
               now={now}
+              showLink
+              onTitlePress={() => openShowingLink(item)}
               onPress={() => {
                 setSelectedId(item.theater.id);
                 setView('map');
@@ -210,10 +218,8 @@ export default function ResultsScreen() {
                     now={now}
                     hideTheater
                     showLink
-                    onPress={() => {
-                      const link = showingLink(item);
-                      if (link) Linking.openURL(link.url);
-                    }}
+                    onPress={() => openShowingLink(item)}
+                    onTitlePress={() => openShowingLink(item)}
                   />
                 )}
                 style={{ maxHeight: sheetListMax }}
