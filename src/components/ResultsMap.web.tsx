@@ -4,6 +4,7 @@ import L from 'leaflet';
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { fetchWalkRoute, ROUTE_ATTRIBUTION, type WalkRoute } from '../lib/route';
 import { colors } from '../lib/theme';
 import type { LatLng, Theater } from '../lib/types';
 
@@ -13,13 +14,17 @@ type Props = {
   theaters: Theater[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
+  /** 選んだ映画館までの歩きルートが分かったとき（取れなかった・選択解除は null） */
+  onRoute?: (route: WalkRoute | null) => void;
+  /** 地図の下に重なっている上映情報パネルの高さ（ピンやルートがその下に隠れないようにする） */
+  bottomInset?: number;
 };
 
 /**
  * 地図タイル（地図の画像）の取得元。
  * OpenStreetMap 公式タイルの利用規約 https://operations.osmfoundation.org/policies/tiles/ に沿って
  * - https の公式 URL を使う
- * - 地図の右下に著作権表示を常に出す
+ * - 地図の左上に著作権表示を常に出す
  * - 先読み・オフライン保存はしない（Leaflet の標準動作のまま）
  * 利用が増えたら、ここを別のタイル提供元に差し替える。
  */
@@ -38,15 +43,19 @@ const theaterStyle = (selected: boolean): L.CircleMarkerOptions => ({
 });
 
 /** Web（Safari）用の地図。iPhone アプリでは ResultsMap.tsx（react-native-maps）が使われる */
-export function ResultsMap({ origin, radiusKm, theaters, selectedId, onSelect }: Props) {
+export function ResultsMap({ origin, radiusKm, theaters, selectedId, onSelect, onRoute, bottomInset = 0 }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef(new Map<string, L.CircleMarker>());
   const onSelectRef = useRef(onSelect);
+  const onRouteRef = useRef(onRoute);
+  const bottomInsetRef = useRef(bottomInset);
   useEffect(() => {
     onSelectRef.current = onSelect;
-  }, [onSelect]);
+    onRouteRef.current = onRoute;
+    bottomInsetRef.current = bottomInset;
+  }, [onSelect, onRoute, bottomInset]);
 
   // 地図本体を作る（検索範囲の円がちょうど収まる表示範囲）
   useEffect(() => {
@@ -135,22 +144,78 @@ export function ResultsMap({ origin, radiusKm, theaters, selectedId, onSelect }:
     });
   }, [theaters, origin, radiusKm]);
 
-  // 選ばれた映画館を目立たせて、そこへ移動
+  // 選ばれた映画館を目立たせる
   useEffect(() => {
     markersRef.current.forEach((m, id) => {
       const sel = id === selectedId;
       m.setStyle(theaterStyle(sel));
       if (sel) m.bringToFront();
     });
-    const t = theaters.find((x) => x.id === selectedId);
-    const map = mapRef.current;
-    if (t && map) {
-      // 下から出る上映情報のパネルに隠れないよう、ピンが画面の上寄りに来る位置へ移動
-      const zoom = Math.max(map.getZoom(), 15);
-      const pt = map.project(toLatLng(t.location), zoom).add([0, map.getSize().y * 0.22]);
-      map.flyTo(map.unproject(pt, zoom), zoom, { duration: 0.4 });
-    }
   }, [selectedId, theaters, origin, radiusKm]);
+
+  // 出発地と選んだ映画館が両方入る表示範囲にし、歩きの最短ルートを描く
+  // （上映一覧は 1 分ごとに作り直されるので、映画館の位置が変わったときだけ動かす）
+  const target = theaters.find((x) => x.id === selectedId);
+  const targetLat = target?.location.latitude;
+  const targetLng = target?.location.longitude;
+  useEffect(() => {
+    const map = mapRef.current;
+    onRouteRef.current?.(null);
+    if (targetLat === undefined || targetLng === undefined || !map) return;
+
+    // 下から出る上映情報のパネルと、上の著作権表示・ズームボタンを避ける
+    const fit = (points: LatLng[]) => {
+      const h = map.getSize().y;
+      const top = 64;
+      // パネルの高さが分からないときは地図の半分ほどと見なす。地図が狭すぎるときは少し重なってもよい
+      const bottom = Math.min(bottomInsetRef.current || h * 0.5, h - top - 80) + 16;
+      map.flyToBounds(L.latLngBounds(points.map(toLatLng)), {
+        paddingTopLeft: [28, top],
+        paddingBottomRight: [28, Math.max(16, Math.round(bottom))],
+        maxZoom: 17,
+        duration: 0.4,
+      });
+    };
+    const dest: LatLng = { latitude: targetLat, longitude: targetLng };
+    fit([origin, dest]);
+
+    // ルートが届くまでは、出発地と映画館を点線の直線で結んでおく
+    const straight = L.polyline([toLatLng(origin), toLatLng(dest)], {
+      color: colors.soon,
+      weight: 3,
+      opacity: 0.7,
+      dashArray: '6 8',
+      interactive: false,
+    }).addTo(map);
+    let line: L.Polyline | null = null;
+
+    const ctrl = new AbortController();
+    fetchWalkRoute(origin, dest, ctrl.signal)
+      .then((route) => {
+        if (ctrl.signal.aborted) return;
+        straight.remove();
+        line = L.polyline(route.path.map(toLatLng), {
+          color: '#1E88FF',
+          weight: 5,
+          opacity: 0.85,
+          interactive: false,
+          // ルートを出している間だけ、地図の左上に出どころを表示
+          attribution: ROUTE_ATTRIBUTION,
+        }).addTo(map);
+        fit([origin, dest, ...route.path]);
+        onRouteRef.current?.(route);
+      })
+      .catch(() => {
+        // 取れなかったときは点線の直線のまま（「ルート」ボタンで外部の地図アプリも使える）
+        if (!ctrl.signal.aborted) onRouteRef.current?.(null);
+      });
+
+    return () => {
+      ctrl.abort();
+      straight.remove();
+      line?.remove();
+    };
+  }, [targetLat, targetLng, origin, radiusKm]);
 
   return (
     <View style={styles.box}>

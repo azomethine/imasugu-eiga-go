@@ -11,9 +11,13 @@ type Props = {
   theaters: Theater[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
+  /** Safari 版だけが使う（iPhone アプリ版はルート線を描かない） */
+  onRoute?: (route: null) => void;
+  /** 地図の下に重なっている上映情報パネルの高さ */
+  bottomInset?: number;
 };
 
-export function ResultsMap({ origin, radiusKm, theaters, selectedId, onSelect }: Props) {
+export function ResultsMap({ origin, radiusKm, theaters, selectedId, onSelect, bottomInset = 0 }: Props) {
   const mapRef = useRef<MapView>(null);
 
   // 検索範囲の円がちょうど収まる表示範囲
@@ -26,16 +30,19 @@ export function ResultsMap({ origin, radiusKm, theaters, selectedId, onSelect }:
     };
   }, [origin, radiusKm]);
 
-  // リストから映画館を選んで来たときは、その映画館へ移動
+  // 映画館を選んだら、出発地とその映画館が両方入る表示範囲へ移動
+  const target = theaters.find((x) => x.id === selectedId);
+  const targetLat = target?.location.latitude;
+  const targetLng = target?.location.longitude;
   useEffect(() => {
-    const t = theaters.find((x) => x.id === selectedId);
-    if (t) {
-      mapRef.current?.animateToRegion(
-        { ...t.location, latitudeDelta: 0.03, longitudeDelta: 0.03 },
-        400,
-      );
-    }
-  }, [selectedId, theaters]);
+    if (targetLat === undefined || targetLng === undefined) return;
+    mapRef.current?.fitToCoordinates([origin, { latitude: targetLat, longitude: targetLng }], {
+      edgePadding: { top: 60, left: 40, right: 40, bottom: (bottomInset || 300) + 20 },
+      animated: true,
+    });
+    // パネルの高さが変わるたびに動かし直さない
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [targetLat, targetLng, origin]);
 
   return (
     <MapView
