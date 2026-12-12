@@ -1,12 +1,22 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Linking,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 
 import { ChoiceRow } from '../components/ChoiceRow';
 import { ResultsMap } from '../components/ResultsMap';
 import { ShowingRow } from '../components/ShowingRow';
 import { directionsUrl, formatDateTime } from '../lib/format';
 import { formatDistance } from '../lib/geo';
+import type { WalkRoute } from '../lib/route';
 import { showtimeProvider } from '../lib/provider';
 import { colors } from '../lib/theme';
 import type { ShowingResult, Theater } from '../lib/types';
@@ -58,6 +68,13 @@ export default function ResultsScreen() {
   const [view, setView] = useState<View_>('list');
   const [sort, setSort] = useState<Sort>('time');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // 地図に描いた歩きの最短ルート（Safari 版のみ）
+  const [route, setRoute] = useState<WalkRoute | null>(null);
+  // 上映情報パネルの高さ（地図のピントを合わせるときにこの分を避ける）
+  const [sheetHeight, setSheetHeight] = useState(0);
+  // 小さい画面では上映一覧を短くして、地図（ルート）が見える範囲を広げる
+  const { height: windowHeight } = useWindowDimensions();
+  const sheetListMax = Math.min(240, Math.round(windowHeight * 0.25));
 
   const load = useCallback(async () => {
     setError(null);
@@ -158,14 +175,19 @@ export default function ResultsScreen() {
             theaters={theaters}
             selectedId={selectedId}
             onSelect={setSelectedId}
+            onRoute={setRoute}
+            bottomInset={selected.length > 0 ? sheetHeight : 0}
           />
           {selected.length > 0 && (
-            <View style={styles.sheet}>
+            <View style={styles.sheet} onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)}>
               <View style={styles.sheetHeader}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.sheetTitle}>{selected[0].theater.name}</Text>
                   <Text style={styles.sheetSub}>
-                    {formatDistance(selected[0].distanceKm)}・{selected.length}件
+                    {route
+                      ? `道のり${formatDistance(route.distanceKm)}（徒歩約${route.minutes}分）`
+                      : `直線${formatDistance(selected[0].distanceKm)}`}
+                    ・{selected.length}件
                   </Text>
                 </View>
                 <Pressable
@@ -185,7 +207,7 @@ export default function ResultsScreen() {
                 renderItem={({ item }) => (
                   <ShowingRow item={item} now={now} hideTheater />
                 )}
-                style={{ maxHeight: 240 }}
+                style={{ maxHeight: sheetListMax }}
               />
             </View>
           )}
