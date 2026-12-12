@@ -24,11 +24,3 @@ export function formatDistance(km: number): string {
   return km < 1 ? `${Math.round(km * 1000)}m` : `${km.toFixed(1)}km`;
 }
 
-/**
- * 直線距離を時速 4km（ふつうの歩き）で進んだときの移動時間（分）。
- * 「あと◯分」がこれより短い上映は、リストに残したまま「歩きでは間に合わないかも」の印を付ける。
- * 外部のルート検索は使わない（計算は一瞬で、通信も増えない）。
- */
-export function minTravelMinutes(km: number): number {
-  return (km / 4) * 60;
-}
