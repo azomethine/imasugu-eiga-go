@@ -6,7 +6,7 @@ import { ChoiceRow } from '../components/ChoiceRow';
 import { ResultsMap } from '../components/ResultsMap';
 import { ShowingRow } from '../components/ShowingRow';
 import { directionsUrl, formatDateTime } from '../lib/format';
-import { formatDistance, minTravelMinutes } from '../lib/geo';
+import { formatDistance } from '../lib/geo';
 import { showtimeProvider } from '../lib/provider';
 import { colors } from '../lib/theme';
 import type { ShowingResult, Theater } from '../lib/types';
@@ -47,7 +47,7 @@ export default function ResultsScreen() {
   const atMs = params.at ? Number(params.at) : null;
 
   const realNow = useNow();
-  // 「あと◯分」や間に合うかどうかの基準になる時刻。そのときモードでは入れた日時（過ぎたら今）
+  // 「あと◯分」の基準になる時刻。そのときモードでは入れた日時（過ぎたら今）
   const now = useMemo(
     () => (atMs && atMs > realNow.getTime() ? new Date(atMs) : realNow),
     [atMs, realNow],
@@ -76,17 +76,11 @@ export default function ResultsScreen() {
     load();
   }, [load]);
 
-  // 開始時刻を過ぎた上映は自動で消す。
-  // 歩きでは間に合わない上映も残し（タクシーなどなら間に合うことがあるため）、行に印を付ける
-  const { visible, unreachable } = useMemo(() => {
-    const upcoming = (results ?? []).filter((r) => r.startsAt.getTime() >= now.getTime());
-    const late = new Set(
-      upcoming
-        .filter((r) => (r.startsAt.getTime() - now.getTime()) / 60_000 < minTravelMinutes(r.distanceKm))
-        .map((r) => r.id),
-    );
-    return { visible: upcoming, unreachable: late };
-  }, [results, now]);
+  // 開始時刻を過ぎた上映は自動で消す（移動手段による区別や絞り込みはしない）
+  const visible = useMemo(
+    () => (results ?? []).filter((r) => r.startsAt.getTime() >= now.getTime()),
+    [results, now],
+  );
 
   const sorted = useMemo(
     () =>
@@ -134,7 +128,6 @@ export default function ResultsScreen() {
       </View>
       <Text style={styles.summary}>
         {theaters.length}館・{visible.length}件（半径{radiusKm}km／{conditionText}）
-        {unreachable.size > 0 ? `\nうち歩きでは間に合わないかも：${unreachable.size}件` : ''}
       </Text>
 
       {view === 'list' ? (
@@ -145,7 +138,6 @@ export default function ResultsScreen() {
             <ShowingRow
               item={item}
               now={now}
-              late={unreachable.has(item.id)}
               onPress={() => {
                 setSelectedId(item.theater.id);
                 setView('map');
@@ -191,7 +183,7 @@ export default function ResultsScreen() {
                 data={selected}
                 keyExtractor={(r) => r.id}
                 renderItem={({ item }) => (
-                  <ShowingRow item={item} now={now} late={unreachable.has(item.id)} hideTheater />
+                  <ShowingRow item={item} now={now} hideTheater />
                 )}
                 style={{ maxHeight: 240 }}
               />
