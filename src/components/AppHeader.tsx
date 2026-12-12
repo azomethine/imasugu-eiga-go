@@ -5,7 +5,7 @@ import { colors } from '../lib/theme';
 
 /**
  * 検索画面の見出し「今すぐ映画へGO」／「そのときそこから映画へGO」。
- * lead を渡すと、その文字を小さめの 1 行目にして、title＋accent を大きな 2 行目に置く（長い見出しが 1 行に入らないため）。
+ * lead を渡すと、その文字を同じ行の左に小さめの文字で置く（モードを切り替えても見出しの高さが変わらないよう、常に 1 行）。
  * バック・トゥ・ザ・フューチャーのロゴ風に、オレンジ→黄色のグラデーション文字＋軽いグロー。
  * ・文字の上が切れないよう、行の高さ（lineHeight）を文字サイズより十分大きくし、overflow で切らない
  * ・iPhone のノッチ／ステータスバーに被らないよう、上に safe-area の余白を足す
@@ -15,17 +15,18 @@ export function AppHeader({ title, accent, lead }: { title: string; accent: stri
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.wrap, { paddingTop: insets.top + 14 }]}>
-      {lead ? (
-        <Text style={[styles.lead, gradientText]} numberOfLines={1} accessibilityElementsHidden importantForAccessibility="no">
-          {lead}
-        </Text>
-      ) : null}
+      {/*
+        「今すぐ」と「そのとき」を切り替えても下の時計やボタンが上下に動かないよう、
+        見出しは どちらのモードでも必ず 1 行（同じ高さ）にする。
+        lead（「そのときそこから」）は 2 行目に分けず、同じ行の左に小さめの文字で並べる。
+      */}
       <Text
         style={[styles.title, gradientText]}
         accessibilityRole="header"
         accessibilityLabel={lead ? `${lead}${title}${accent}` : undefined}
         numberOfLines={1}
       >
+        {lead ? <Text style={[styles.lead, gradientText]}>{lead}</Text> : null}
         {title}
         <Text style={[styles.accent, gradientText]}>{accent}</Text>
       </Text>
@@ -36,7 +37,9 @@ export function AppHeader({ title, accent, lead }: { title: string; accent: stri
 
 const TITLE_SIZE = 30;
 const ACCENT_SIZE = 36;
-const LEAD_SIZE = 20;
+const LEAD_SIZE = 17;
+// 見出し 1 行ぶんの高さ。モードによらずこの高さに固定する
+const TITLE_LINE = Math.round(ACCENT_SIZE * 1.35);
 
 // Web だけで使える CSS（react-native の型には無いので any で渡す）
 const gradientText = Platform.select<object>({
@@ -73,7 +76,10 @@ const styles = StyleSheet.create({
   title: {
     fontSize: TITLE_SIZE,
     // 文字サイズの 1.35 倍の行の高さを取って、上下が切れないようにする
-    lineHeight: Math.round(ACCENT_SIZE * 1.35),
+    lineHeight: TITLE_LINE,
+    // 大きさの違う文字が同じ行に混ざると行が少し高くなることがあるので、高さそのものを固定する
+    height: TITLE_LINE,
+    overflow: 'visible',
     fontWeight: '900',
     letterSpacing: 1,
     textAlign: 'center',
@@ -81,13 +87,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   lead: {
+    // title と同じ行に入る小さめの文字。行の高さは title 側で決まる
     fontSize: LEAD_SIZE,
-    // 1 行目は小さい文字なので、行の高さも小さめに
-    lineHeight: Math.round(LEAD_SIZE * 1.5),
     fontWeight: '800',
-    letterSpacing: 1,
-    textAlign: 'center',
-    paddingHorizontal: 6,
+    letterSpacing: 0,
   },
   accent: {
     fontSize: ACCENT_SIZE,

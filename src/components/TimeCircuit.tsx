@@ -83,7 +83,9 @@ export function TimeCircuit({ title, date, color, size = 20, colonOn = true }: P
         </Field>
       </View>
       <View style={styles.plate}>
-        <Text style={styles.plateText}>{title}</Text>
+        <Text style={styles.plateText} numberOfLines={1}>
+          {title}
+        </Text>
       </View>
     </View>
   );
@@ -148,5 +150,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   // 上の赤ラベルを大きくしたのに合わせて、少しだけ大きく（11px → 13px）
-  plateText: { color: '#F2F2F2', fontSize: 13, fontWeight: '800', letterSpacing: 2 },
+  // 行の高さを固定して、「▶ タップで変更」のような日本語入りの文字でも高さが変わらないようにする
+  // （今すぐ／そのときを切り替えたときに下の時計が上下に動かないため）
+  plateText: { color: '#F2F2F2', fontSize: 13, lineHeight: 16, fontWeight: '800', letterSpacing: 2 },
 });
