@@ -179,7 +179,7 @@ export default function SearchScreen() {
           pressed && styles.buttonPressed,
         ]}
       >
-        <Text style={styles.buttonText}>{then ? '🕰 そのときで探す' : '⚡ 今すぐ探す'}</Text>
+        <Text style={styles.buttonText}>{then ? '🕰 そのときで探す' : '⚡ いますぐ探す'}</Text>
         <Text style={styles.buttonSub}>88 MPH</Text>
       </Pressable>
 
@@ -190,7 +190,7 @@ export default function SearchScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  // iPhone SE（縦 667px）でも縦スクロールなしで「今すぐ探す」まで 1 画面に収まるよう、余白を詰めている
+  // iPhone SE（縦 667px）でも縦スクロールなしで「いますぐ探す」まで 1 画面に収まるよう、余白を詰めている
   content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10, gap: 12 },
   circuits: {
     gap: 8,

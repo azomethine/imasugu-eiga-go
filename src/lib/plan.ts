@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import type { LatLng } from './types';
 
 /**
- * 「今すぐ映画へGO」と「そのときそこから映画へGO」の切り替えと、
+ * 「いますぐ映画へGO」と「そのとき そこから映画へGO」の切り替えと、
  * そのときモードで入れた日時・場所を、画面をまたいで覚えておく小さな入れ物。
  * 次に開いたときも同じ状態で始まるよう、端末（localStorage）にも保存する。
  */

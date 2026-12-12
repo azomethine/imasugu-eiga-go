@@ -17,7 +17,7 @@ export function AppHeader({ title, accent, lead }: { title: string; accent: stri
   return (
     <View style={[styles.wrap, { paddingTop: insets.top + 14 }]}>
       {/*
-        「今すぐ」と「そのとき」を切り替えても下の時計やボタンが上下に動かないよう、
+        「いますぐ」と「そのとき」を切り替えても下の時計やボタンが上下に動かないよう、
         見出しは どちらのモードでも必ず 1 行（同じ高さ）にする。
         lead（「いますぐ」／「そのとき そこから」）は 2 行目に分けず、同じ行の左に小さめの文字で並べる。
       */}
