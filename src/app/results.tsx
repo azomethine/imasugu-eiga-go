@@ -76,13 +76,16 @@ export default function ResultsScreen() {
     load();
   }, [load]);
 
-  // 開始時刻を過ぎた上映と、今から急いでも明らかに間に合わない上映は自動で消す
+  // 開始時刻を過ぎた上映は自動で消す。
+  // 歩きでは間に合わない上映も残し（タクシーなどなら間に合うことがあるため）、行に印を付ける
   const { visible, unreachable } = useMemo(() => {
     const upcoming = (results ?? []).filter((r) => r.startsAt.getTime() >= now.getTime());
-    const ok = upcoming.filter(
-      (r) => (r.startsAt.getTime() - now.getTime()) / 60_000 >= minTravelMinutes(r.distanceKm),
+    const late = new Set(
+      upcoming
+        .filter((r) => (r.startsAt.getTime() - now.getTime()) / 60_000 < minTravelMinutes(r.distanceKm))
+        .map((r) => r.id),
     );
-    return { visible: ok, unreachable: upcoming.length - ok.length };
+    return { visible: upcoming, unreachable: late };
   }, [results, now]);
 
   const sorted = useMemo(
@@ -131,7 +134,7 @@ export default function ResultsScreen() {
       </View>
       <Text style={styles.summary}>
         {theaters.length}館・{visible.length}件（半径{radiusKm}km／{conditionText}）
-        {unreachable > 0 ? `\n間に合わない${unreachable}件は非表示` : ''}
+        {unreachable.size > 0 ? `\nうち歩きでは間に合わないかも：${unreachable.size}件` : ''}
       </Text>
 
       {view === 'list' ? (
@@ -142,6 +145,7 @@ export default function ResultsScreen() {
             <ShowingRow
               item={item}
               now={now}
+              late={unreachable.has(item.id)}
               onPress={() => {
                 setSelectedId(item.theater.id);
                 setView('map');
@@ -186,7 +190,9 @@ export default function ResultsScreen() {
               <FlatList
                 data={selected}
                 keyExtractor={(r) => r.id}
-                renderItem={({ item }) => <ShowingRow item={item} now={now} hideTheater />}
+                renderItem={({ item }) => (
+                  <ShowingRow item={item} now={now} late={unreachable.has(item.id)} hideTheater />
+                )}
                 style={{ maxHeight: 240 }}
               />
             </View>
