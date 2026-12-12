@@ -25,7 +25,7 @@ export default function RootLayout() {
       >
         <Stack.Screen
           name="index"
-          options={{ title: '今すぐ映画へGO', header: () => <AppHeader title="今すぐ映画へ" accent="GO" /> }}
+          options={{ title: 'いますぐ映画へGO', header: () => <AppHeader lead="いますぐ" title="映画へ" accent="GO" /> }}
         />
         <Stack.Screen name="results" options={{ title: '検索結果', headerBackTitle: '条件' }} />
         <Stack.Screen name="place" options={{ title: 'そのときいる場所', headerBackTitle: '戻る' }} />
