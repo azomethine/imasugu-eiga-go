@@ -11,11 +11,19 @@ type Props = {
   onPress?: () => void;
   /** 映画館名を省略する（映画館ごとの一覧の中で使うとき） */
   hideTheater?: boolean;
+  /** 映画名を「予約サイトへのリンク」として見せる（地図の下の一覧で使う） */
+  showLink?: boolean;
 };
 
-export function ShowingRow({ item, now, onPress, hideTheater }: Props) {
+/** MovieWalker の映画館ページ（予約ページが無い上映のときの行き先）かどうか */
+export function isTheaterPageUrl(url: string): boolean {
+  return /moviewalker\.jp\/th\d+\/schedule/.test(url);
+}
+
+export function ShowingRow({ item, now, onPress, hideTheater, showLink }: Props) {
   const minutesLeft = (item.startsAt.getTime() - now.getTime()) / 60_000;
   const end = new Date(item.startsAt.getTime() + item.durationMinutes * 60_000);
+  const link = showLink && item.bookingUrl ? item.bookingUrl : undefined;
 
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
@@ -26,9 +34,12 @@ export function ShowingRow({ item, now, onPress, hideTheater }: Props) {
         </Text>
       </View>
       <View style={styles.body}>
-        <Text style={styles.title} numberOfLines={1}>
-          {item.movieTitle}
-        </Text>
+        <View style={styles.titleRow}>
+          <Text style={[styles.title, link && styles.titleLink]} numberOfLines={1}>
+            {item.movieTitle}
+          </Text>
+          {link && <Text style={styles.linkTag}>{isTheaterPageUrl(link) ? '上映ページ ›' : '予約 ›'}</Text>}
+        </View>
         {!hideTheater && (
           <Text style={styles.theater} numberOfLines={1}>
             {item.theater.name}・{formatDistance(item.distanceKm)}
@@ -56,7 +67,10 @@ const styles = StyleSheet.create({
   time: { color: colors.text, fontSize: 20, fontWeight: '800', fontVariant: ['tabular-nums'] },
   startsIn: { color: colors.sub, fontSize: 12, marginTop: 2 },
   body: { flex: 1, gap: 2 },
-  title: { color: colors.text, fontSize: 16, fontWeight: '700' },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  title: { color: colors.text, fontSize: 16, fontWeight: '700', flexShrink: 1 },
+  titleLink: { textDecorationLine: 'underline' },
+  linkTag: { color: colors.accent, fontSize: 13, fontWeight: '700' },
   theater: { color: colors.text, fontSize: 14 },
   meta: { color: colors.sub, fontSize: 12 },
 });

@@ -205,7 +205,13 @@ export default function ResultsScreen() {
                 data={selected}
                 keyExtractor={(r) => r.id}
                 renderItem={({ item }) => (
-                  <ShowingRow item={item} now={now} hideTheater />
+                  <ShowingRow
+                    item={item}
+                    now={now}
+                    hideTheater
+                    showLink
+                    onPress={item.bookingUrl ? () => Linking.openURL(item.bookingUrl!) : undefined}
+                  />
                 )}
                 style={{ maxHeight: sheetListMax }}
               />
